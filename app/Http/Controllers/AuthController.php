@@ -27,25 +27,7 @@ class AuthController extends Controller
             'email.email' => 'Format email tidak valid.',
             'password.required' => 'Password wajib diisi.',
         ]);
-        // Pemeriksaan sementara
-$user = \App\Models\User::where(
-    'email',
-    $credentials['email']
-)->first();
-
-dd([
-    'database' => \DB::connection()->getDatabaseName(),
-    'user_found' => $user !== null,
-    'email' => $user?->email,
-    'password_check' => $user
-        ? \Illuminate\Support\Facades\Hash::check(
-            $credentials['password'],
-            $user->password
-        )
-        : false,
-]);
-
-// Login normal
+        
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
