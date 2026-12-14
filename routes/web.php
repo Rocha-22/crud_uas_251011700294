@@ -1,22 +1,22 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\PemainOlahragaController;
-use App\Models\PemainOlahraga;
+use App\Http\Controllers\EventController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman depan publik (tanpa login)
-Route::get('/', function () {
-    $items = PemainOlahraga::latest()->get();
-    return view('welcome', compact('items'));
-})->name('home');
+Route::get('/', [EventController::class, 'home'])->name('home');
+Route::get('/dataevent', [EventController::class, 'publicEvents'])->name('public.events');
+Route::view('/about', 'pages.about')->name('about');
+Route::view('/contact', 'pages.contact')->name('contact');
 
-// Login & Logout manual
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login')->middleware('guest');
-Route::post('/login', [AuthController::class, 'login'])->name('login.process')->middleware('guest');
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Halaman CRUD Backend (wajib login)
-Route::middleware('auth')->group(function () {
-    Route::resource('pemain-olahraga', PemainOlahragaController::class);
+Route::middleware('auth')->prefix('admin')->group(function () {
+    Route::get('/', [EventController::class, 'dashboard'])->name('admin.dashboard');
+    Route::get('/events/export-pdf', [EventController::class, 'exportPdf'])->name('events.exportPdf');
+    Route::resource('events', EventController::class)->except(['show']);
 });
+
+Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');

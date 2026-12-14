@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PemainOlahraga;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -122,5 +123,22 @@ class PemainOlahragaController extends Controller
         return redirect()
             ->route('pemain-olahraga.index')
             ->with('success', 'Data berhasil dihapus.');
+    }
+
+    public function previewPdf(): View
+    {
+        $items = PemainOlahraga::latest()->get();
+
+        return view('pemain-olahraga.preview-pdf', compact('items'));
+    }
+
+    public function exportPdf()
+    {
+        $items = PemainOlahraga::latest()->get();
+
+        $pdf = Pdf::loadView('pemain-olahraga.pdf', compact('items'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->stream('laporan-data-pemain-olahraga-251011700294.pdf');
     }
 }
